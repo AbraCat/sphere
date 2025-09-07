@@ -28,8 +28,10 @@ Vector operator+(Vector v1, Vector v2);
 Vector operator-(Vector v1, Vector v2);
 Vector operator*(Vector v1, Vector v2);
 
-Vector operator+=(Vector v1, Vector v2);
-Vector operator-=(Vector v1, Vector v2);
+Vector& operator+=(Vector& v1, Vector v2);
+Vector& operator-=(Vector& v1, Vector v2);
+Vector& operator*=(Vector& v, double a);
+Vector& operator/=(Vector& v, double a);
 
 Vector operator*(Vector v, double a);
 Vector operator/(Vector v, double a);
@@ -43,6 +45,7 @@ Vector ortog(Vector a, Vector n);
 Vector fixedToFree(FixedVector v);
 FixedVector freeToFixed(Vector v, Vector start);
 FixedVector rotateV(FixedVector v, double angle);
+Vector limitVector(Vector v, double lower, double upper);
 
 class SphereItem : public QGraphicsObject
 {

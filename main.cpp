@@ -4,7 +4,7 @@
 #include <QTimer>
 
 const int planeEdge = 250;
-const double Lx = 3.0, Ly = 0.75, Lz = 1.5, fps = 30, angleStep = 3.14 / 10;
+const double Lx = 3.0, Ly = 0.75, Lz = 1.5, fps = 15, angleStep = 3.1415926 * 85.0 / (fps * 30.0 * 2.0);
 Vector Imaterial = {0.6, 0.3, 0.9};
 // Vector Imaterial = {0.9, 0.9, 0.9};
 

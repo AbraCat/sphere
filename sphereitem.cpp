@@ -18,8 +18,10 @@ Vector operator+(Vector v1, Vector v2) { return {v1.x + v2.x, v1.y + v2.y, v1.z 
 Vector operator-(Vector v1, Vector v2) { return {v1.x - v2.x, v1.y - v2.y, v1.z - v2.z}; }
 Vector operator*(Vector v1, Vector v2) { return {v1.x * v2.x, v1.y * v2.y, v1.z * v2.z}; }
 
-Vector operator+=(Vector v1, Vector v2) { return v1 - v2; }
-Vector operator-=(Vector v1, Vector v2) { return v1 - v2; }
+Vector& operator+=(Vector& v1, Vector v2) { v1 = v1 + v2; return v1; }
+Vector& operator-=(Vector& v1, Vector v2) { v1 = v1 - v2; return v1; }
+Vector& operator*=(Vector& v, double a) { v = v * a; return v; }
+Vector& operator/=(Vector& v, double a) { v = v / a; return v; }
 
 Vector operator*(Vector v, double a) { return {v.x * a, v.y * a, v.z * a}; }
 Vector operator/(Vector v, double a) { return {v.x / a, v.y / a, v.z / a}; }
@@ -72,19 +74,18 @@ void SphereItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option
 
                 Vector L1 = L - p;
                 double cosA = (!L1) ^ (!p);
-                if (cosA >= 0) color = color + Imaterial * Isource * cosA;
+                if (cosA >= 0) color += Imaterial * Isource * cosA;
 
                 Vector ort = ortog(L1, p);
                 Vector L2 = L1 - ort * 2, PV = V - p;
                 double cosB = ((!PV) ^ (!L2));
                 double coeff = std::pow(cosB, specularPow);
-                if (cosB >= 0) color = color + Isource * coeff;
+                if (cosB >= 0) color += Isource * coeff;
             }
 
-            color = color * 255;
-            if (color.x > 255) color.x = 255;
-            if (color.y > 255) color.y = 255;
-            if (color.z > 255) color.z = 255;
+            color = limitVector(color, 0, 1);
+            color *= 255;
+
             painter->setPen(QColor(color.x, color.y, color.z));
             painter->drawPoint(i, -j);
         }
@@ -100,6 +101,19 @@ FixedVector rotateV(FixedVector v, double angle)
     double sinA = std::sin(angle), cosA = std::cos(angle);
     Vector newAdjust = {pAdjust.x * cosA - pAdjust.y * sinA, pAdjust.x * sinA + pAdjust.y * cosA, pAdjust.z};
     return {v.p1, v.p1 + newAdjust};
+}
+
+Vector limitVector(Vector v, double lower, double upper)
+{
+    if (v.x < lower) v.x = lower;
+    if (v.y < lower) v.y = lower;
+    if (v.z < lower) v.z = lower;
+
+    if (v.x > upper) v.x = upper;
+    if (v.y > upper) v.y = upper;
+    if (v.z > upper) v.z = upper;
+
+    return v;
 }
 
 void SphereItem::setPosition(IntVector lftUp, IntVector rgtDown)
