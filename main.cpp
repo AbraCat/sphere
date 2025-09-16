@@ -3,36 +3,44 @@
 #include <QApplication>
 #include <QTimer>
 
-const int planeEdge = 250;
-const double Lx = 3.0, Ly = 0.75, Lz = 1.5, fps = 15, angleStep = 3.1415926 * 85.0 / (fps * 30.0 * 2.0);
-Vector Imaterial = {0.6, 0.3, 0.9};
-// Vector Imaterial = {0.9, 0.9, 0.9};
+const int planeEdge = 350;
 
 int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
     MainWindow w;
 
-    SphereItem* sphere1 = w.addPlane({-planeEdge, planeEdge}, {planeEdge, -planeEdge});
-    sphere1->setImaterial(Imaterial);
+    PlaneItem* plane = w.addPlane({-planeEdge, planeEdge}, {planeEdge, -planeEdge});
+    plane->setScale(200);
 
+    Vector Isource = {0.9, 0.9, 0.3};
+    plane->setIambient(Isource / 3);
+
+    std::vector<Sphere>::iterator sphere1 = plane->addSphere({1, -0.5, 0}, {0.6, 0.3, 0.9}, 0.5);
+    std::vector<Sphere>::iterator sphere2 = plane->addSphere({-1, -0.5, 0}, {0.6, 0.3, 0.9}, 0.5);
+    std::vector<Sphere>::iterator sphere3 = plane->addSphere({0, 0.75, 0}, {0.6, 0.3, 0.9}, 0.5);
+
+    std::vector<Source>::iterator source1 = plane->addSource({2, 0, 0.75}, Isource);
+    std::vector<Source>::iterator source2 = plane->addSource({0, -2, 0.75}, {0, 0, 0});
+
+    double angle1 = 0, angle2 = 0.2;
     QTimer timer;
-    timer.setInterval(1000 / fps);
-    double angle = 0;
+    timer.setInterval(1000 / 5);
+    QObject::connect(&timer, &QTimer::timeout, plane, [plane, source1, source2, &angle1, &angle2]{
+        source1->pos = Vector(2 * std::cos(angle1), 2 * std::sin(angle1), 0.75);
+        source2->pos = Vector(-2 * std::cos(angle2), -2 * std::sin(angle2), 0.75);
 
-    QObject::connect(&timer, &QTimer::timeout, sphere1, [sphere1, &angle]{
-        Vector Isource = {0.6 + 0.3 * std::cos(angle), 0.9, 0.3};
-        // Vector Isource = {0.9, 0.9, 0.9};
+        angle1 += 0.3;
+        angle2 += 0.2;
 
-        sphere1->setIsource(Isource);
-        sphere1->setIambient(Isource / 3);
-
-        sphere1->setL({Lx * std::cos(angle), Ly * std::sin(angle), Lz});
-        angle += angleStep;
-        sphere1->update();
+        plane->update();
     });
-
     timer.start();
+
+    // source1->pos = Vector(2 * std::cos(angle1), 2 * std::sin(angle1), 0.75);
+    // source2->pos = Vector(-2 * std::cos(angle2), -2 * std::sin(angle2), 0.6);
+    // plane->update();
+
     w.show();
     return a.exec();
 }

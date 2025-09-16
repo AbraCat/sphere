@@ -11,7 +11,8 @@ qt_add_executable(sphere
     mainwindow.cpp
     mainwindow.h
     mainwindow.ui
-    sphereitem.h sphereitem.cpp
+    planeitem.h planeitem.cpp
+    myvector.h myvector.cpp
 )
 
 target_link_libraries(sphere

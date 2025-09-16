@@ -1,6 +1,6 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
-#include "sphereitem.h"
+#include "planeitem.h"
 
 #include <QGraphicsView>
 
@@ -12,7 +12,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     view->setScene(scene);
     setCentralWidget(view);
 
-    planes = std::vector<SphereItem*>();
+    planes = std::vector<PlaneItem*>();
 }
 
 MainWindow::~MainWindow()
@@ -21,9 +21,9 @@ MainWindow::~MainWindow()
     delete scene;
 }
 
-SphereItem* MainWindow::addPlane(IntVector lftUp, IntVector rgtDown)
+PlaneItem* MainWindow::addPlane(IntVector lftUp, IntVector rgtDown)
 {
-    SphereItem* plane = new SphereItem();
+    PlaneItem* plane = new PlaneItem();
     plane->setPosition(lftUp, rgtDown);
 
     planes.push_back(plane);

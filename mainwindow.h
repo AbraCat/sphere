@@ -3,7 +3,7 @@
 
 #include <QMainWindow>
 #include <QGraphicsScene>
-#include "sphereitem.h"
+#include "planeitem.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -16,11 +16,11 @@ class MainWindow : public QMainWindow
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
-    SphereItem* addPlane(IntVector lftUp, IntVector rgtDown);
+    PlaneItem* addPlane(IntVector lftUp, IntVector rgtDown);
 
 private:
     Ui::MainWindow *ui;
     QGraphicsScene* scene;
-    std::vector<SphereItem*> planes;
+    std::vector<PlaneItem*> planes;
 };
 #endif // MAINWINDOW_H
