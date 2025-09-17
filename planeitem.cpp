@@ -33,80 +33,68 @@ void PlaneItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
 
     painter->setBrush(Qt::transparent);
 
-    for (Sphere sphere: spheres)
+    for (std::vector<Sphere>::iterator sphere = spheres.begin(); sphere != spheres.end(); ++sphere)
     {
-        IntVector topLeft = planeToObjectCoord(sphere.centre - Vector(sphere.radius, sphere.radius, 0));
+        IntVector topLeft = planeToObjectCoord(sphere->centre - Vector(sphere->radius, sphere->radius, 0));
 
-        for (int i = topLeft.x; i < topLeft.x + 2 * sphere.radius * scale; ++i)
+        for (int i = topLeft.x; i < topLeft.x + 2 * sphere->radius * scale; ++i)
         {
-            for (int j = topLeft.y; j < topLeft.y + 2 * sphere.radius * scale; ++j)
+            for (int j = topLeft.y; j < topLeft.y + 2 * sphere->radius * scale; ++j)
             {
                 Vector color = bgColor;
 
-                Vector centre2d = sphere.centre;
+                Vector centre2d = sphere->centre;
                 centre2d.z = 0;
                 Vector p2d = objectToPlaneCoord({i, j, 0}) - centre2d;
                 double distToCentre = *p2d;
 
-                if (distToCentre < sphere.radius)
+                if (distToCentre < sphere->radius)
                 {
-                    double Pz = std::sqrt(sphere.radius * sphere.radius - distToCentre * distToCentre);
+                    double Pz = std::sqrt(sphere->radius * sphere->radius - distToCentre * distToCentre);
                     Vector p = p2d;
                     p.z = Pz;
-                    color = sphere.Imaterial * Iambient;
+                    color = sphere->Imaterial * Iambient;
 
                     for (Source source: sources)
                     {
-                        Vector L = source.pos - sphere.centre;
+                        Vector L = source.pos - sphere->centre;
                         Vector L1 = L - p;
+                        double cosA = (!L1) ^ (!p);
+                        if (cosA < 0) continue;
 
-                        // bool fullShadow = false;
                         double shadowCoeff = 1;
-                        for (Sphere s2: spheres)
+                        for (std::vector<Sphere>::iterator s2 = spheres.begin(); s2 != spheres.end(); ++s2)
                         {
-                            if (&s2 == &sphere) break;
+                            if (s2 == sphere) continue;
 
-                            Vector PC2 = s2.centre - (p + sphere.centre);
+                            Vector PC2 = s2->centre - (p + sphere->centre);
                             if (((!L1) ^ (!PC2)) <= 0) continue;
 
-                            double shadowDist = dist(s2.centre, sphere.centre + p, L - p);
-                            if (shadowDist > s2.radius) continue;
+                            double shadowDist = dist(s2->centre, sphere->centre + p, L - p);
+                            if (shadowDist > s2->radius) continue;
                             shadowCoeff *= std::atan(shadowSmooth * shadowDist) / (3.1415926 / 2);
-                            // d = 1;
-                            // shadowCoeff *= shadowDist / s2.radius;
+                            d = 1;
                         }
 
-                        double cosA = (!L1) ^ (!p);
-                        if (cosA >= 0) color += sphere.Imaterial * source.Isource * cosA * shadowCoeff;
+                        if (cosA >= 0) color += sphere->Imaterial * source.Isource * cosA; //shadowCoeff;
 
-                        // if (i == 5 && j == 0)
-                        // {
-                        //     printf("dist: %lf\n", distToCentre);
-                        //     source.pos.print();
-                        //     p.print();
-                        //     L1.print();
-                        // }
-
-                        // Vector ort = ortog(L1, p);
-                        // Vector L2 = L1 - ort * 2, PV = (V - sphere.centre) - p;
-                        // double cosB = ((!PV) ^ (!L2));
-                        // double coeff = std::pow(cosB, specularPow);
-                        // if (cosB >= 0) color += source.Isource * coeff;
+                        Vector ort = ortog(L1, p);
+                        Vector L2 = L1 - ort * 2, PV = (V - sphere->centre) - p;
+                        double cosB = ((!PV) ^ (!L2));
+                        double specCoeff = std::pow(cosB, specularPow);
+                        if (cosB >= 0) color += source.Isource * specCoeff;
                     }
                 }
 
                 color = limitVector(color, 0, 1);
                 color *= 255;
                 painter->setPen(QColor(color.x, color.y, color.z));
-                // if (!shadow) painter->setPen(QColor(0, 0, 255));
-                if (d)
-                {
-                    painter->setPen(QColor(0, 0, 255));
-                    d = false;
-                }
+                // if (d)
+                // {
+                //     painter->setPen(QColor(0, 0, 255));
+                //     d = false;
+                // }
                 painter->drawPoint(i, -j);
-
-                // if (d) d = false;
             }
         }
     }
